@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+
+      :root {
+        --bg: #06070a;
+        --panel: rgba(255, 255, 255, 0.04);
+        --panel-strong: rgba(255, 255, 255, 0.08);
+        --line: rgba(255, 255, 255, 0.1);
+        --text-dim: rgba(255, 255, 255, 0.68);
+        --accent: #59f0ff;
+        --accent-2: #b86bff;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        color: #fff;
+        overflow-x: hidden;
+        background:
+          radial-gradient(
+            circle at 15% 20%,
+            rgba(89, 240, 255, 0.12),
+            transparent 24%
+          ),
+          radial-gradient(
+            circle at 85% 10%,
+            rgba(184, 107, 255, 0.12),
+            transparent 26%
+          ),
+          radial-gradient(
+            circle at 70% 80%,
+            rgba(89, 240, 255, 0.08),
+            transparent 25%
+          ),
+          linear-gradient(180deg, #050608 0%, #090b11 50%, #050608 100%);
+      }
+
+      ::selection {
+        background: rgba(89, 240, 255, 0.25);
+        color: #fff;
+      }
+
+      .glass {
+        background: var(--panel);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+      }
+
+      .glass-strong {
+        background: var(--panel-strong);
+        backdrop-filter: blur(22px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .gradient-text {
+        background: linear-gradient(90deg, #7bf7ff 0%, #b86bff 45%, #fff 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .section-title {
+        letter-spacing: -0.04em;
+      }
+
+      .noise {
+        pointer-events: none;
+        position: fixed;
+        inset: 0;
+        opacity: 0.18;
+        mix-blend-mode: soft-light;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 72px 72px;
+        mask-image: radial-gradient(
+          circle at center,
+          black 35%,
+          transparent 85%
+        );
+        z-index: 0;
+      }
+
+      .grid-overlay {
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 90px 90px;
+        mask-image: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.7),
+          transparent 85%
+        );
+        opacity: 0.35;
+      }
+
+      .parallax-layer {
+        position: absolute;
+        inset: 0;
+        will-change: transform;
+      }
+
+      .parallax-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 120%;
+        object-fit: cover;
+        transform: translate3d(0, 0, 0);
+        will-change: transform;
+      }
+
+      .soft-shadow {
+        box-shadow: 0 18px 80px rgba(0, 0, 0, 0.35);
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+
+      .tilt-card {
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      .shine {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .shine::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          transparent 28%,
+          rgba(255, 255, 255, 0.22),
+          transparent 60%
+        );
+        transform: translateX(-130%);
+        transition: transform 0.7s ease;
+      }
+
+      .shine:hover::after {
+        transform: translateX(130%);
+      }
+
+      .marquee {
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .marquee-track {
+        display: inline-flex;
+        gap: 2.5rem;
+        will-change: transform;
+      }
+
+      .metric-line {
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.16),
+          transparent
+        );
+      }
+
+      .hero-frame {
+        min-height: 100svh;
+      }
+
+      .card-photo {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+      }
+
+      .top-glow {
+        position: absolute;
+        inset: auto 0 0;
+        height: 45vh;
+        background: radial-gradient(
+          circle at center bottom,
+          rgba(89, 240, 255, 0.18),
+          transparent 65%
+        );
+        pointer-events: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="relative">
+    <div class="noise"></div>
+
+    <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-4">
+      <div class="container mx-auto">
+        <div
+          class="glass-strong rounded-2xl px-4 py-3 flex items-center justify-between soft-shadow"
+        >
+          <a href="#hero" class="font-black tracking-tight text-xl sm:text-2xl"
+            >LOGO</a
+          >
+          <nav
+            class="hidden md:flex items-center gap-8 text-xs uppercase tracking-[0.32em] text-white/70"
+          >
+            <a href="#story" class="hover:text-white transition">Home</a>
+            <a href="#work" class="hover:text-white transition">Work</a>
+            <a href="#impact" class="hover:text-white transition">Portfolio</a>
+            <a href="#contact" class="hover:text-white transition">Contact</a>
+          </nav>
+          <div class="flex items-center gap-3">
+            <a
+              href="#contact"
+              class="shine rounded-full bg-white text-black px-4 py-2 text-sm font-semibold"
+              >Contact</a
+            >
+          </div>
+        </div>
+      </div>
+      <div class="mt-3 h-px w-full bg-white/10"></div>
+      <div class="h-1 w-full bg-white/5">
+        <div
+          id="scrollBar"
+          class="h-full w-0 bg-gradient-to-r from-cyan-300 via-fuchsia-400 to-white"
+        ></div>
+      </div>
+    </header>
+
+    <main class="relative z-[1]">
+      <section id="hero" class="hero-frame relative overflow-hidden">
+        <div class="absolute inset-0">
+          <div class="parallax-layer" data-speed="0.18">
+            <img
+              class="parallax-img"
+              src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1600&q=80"
+              alt="Hero background"
+            />
+          </div>
+          <div
+            class="parallax-layer"
+            data-speed="0.32"
+            style="
+              background: linear-gradient(
+                180deg,
+                rgba(5, 6, 8, 0.18) 0%,
+                rgba(5, 6, 8, 0.72) 78%,
+                rgba(5, 6, 8, 0.96) 100%
+              );
+            "
+          ></div>
+          <div class="parallax-layer grid-overlay" data-speed="0.12"></div>
+          <div
+            class="parallax-layer"
+            data-speed="0.24"
+            style="
+              background:
+                radial-gradient(
+                  circle at 75% 25%,
+                  rgba(89, 240, 255, 0.18),
+                  transparent 24%
+                ),
+                radial-gradient(
+                  circle at 20% 72%,
+                  rgba(184, 107, 255, 0.14),
+                  transparent 20%
+                );
+            "
+          ></div>
+        </div>
+
+        <div class="top-glow"></div>
+
+        <div class="container mx-auto px-6 pt-28 sm:pt-32 relative z-[2]">
+          <div
+            class="grid lg:grid-cols-[1.3fr_0.7fr] gap-12 items-end min-h-[calc(100svh-10rem)]"
+          >
+            <div class="pb-10">
+              <div
+                class="reveal inline-flex items-center gap-3 glass rounded-full px-4 py-2 text-xs uppercase tracking-[0.34em] text-white/70 mb-6"
+              >
+                <span class="w-2 h-2 rounded-full bg-cyan-300"></span>
+                Ultra pro parallax system
+              </div>
+              <h1
+                class="reveal text-[clamp(3.9rem,10vw,8.9rem)] font-black leading-[0.88] section-title max-w-5xl"
+              >
+                Build depth.
+                <br />
+                <span class="gradient-text">Move with intent.</span>
+              </h1>
+              <p
+                class="reveal mt-7 max-w-2xl text-lg sm:text-xl text-white/72 leading-8"
+              >
+                A cinematic portfolio landing page with layered parallax,
+                editorial pacing, and motion designed to feel expensive from the
+                first scroll.
+              </p>
+              <div class="reveal mt-10 flex flex-col sm:flex-row gap-4">
+                <a
+                  href="#work"
+                  class="shine inline-flex items-center justify-center rounded-full bg-white px-7 py-4 text-black font-semibold"
+                  >Explore work</a
+                >
+                <a
+                  href="#story"
+                  class="shine inline-flex items-center justify-center rounded-full glass px-7 py-4 font-semibold"
+                  >See the system</a
+                >
+              </div>
+            </div>
+
+            <aside class="reveal lg:pb-14">
+              <div
+                class="glass-strong rounded-[2rem] p-5 soft-shadow tilt-card"
+              >
+                <div
+                  class="relative overflow-hidden rounded-[1.5rem] h-[34rem]"
+                >
+                  <img
+                    class="card-photo"
+                    src="https://images.unsplash.com/photo-1498050108023-6f0b8f6f4f3f?auto=format&fit=crop&w=1200&q=80"
+                    alt="Studio workspace"
+                  />
+                  <div
+                    class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"
+                  ></div>
+                  <div
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(89,240,255,0.25),transparent_24%),radial-gradient(circle_at_20%_70%,rgba(184,107,255,0.18),transparent_20%)]"
+                  ></div>
+                  <div class="absolute bottom-5 left-5 right-5">
+                    <div class="glass rounded-2xl p-4">
+                      <div class="flex items-center justify-between gap-4">
+                        <div>
+                          <p
+                            class="text-xs uppercase tracking-[0.3em] text-white/50"
+                          >
+                            Current focus
+                          </p>
+                          <h2 class="mt-1 text-xl font-semibold">
+                            Immersive brands
+                          </h2>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-2xl font-black text-cyan-300">
+                            12+
+                          </div>
+                          <p
+                            class="text-xs uppercase tracking-[0.28em] text-white/50"
+                          >
+                            motions
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-6 border-y border-white/10 bg-black/20 marquee">
+        <div
+          id="marqueeTrack"
+          class="marquee-track px-6 text-xs sm:text-sm uppercase tracking-[0.45em] text-white/50"
+        >
+          <span>Brand systems</span>
+          <span>Parallax direction</span>
+          <span>Motion design</span>
+          <span>Creative development</span>
+          <span>Visual storytelling</span>
+          <span>Brand systems</span>
+          <span>Parallax direction</span>
+          <span>Motion design</span>
+          <span>Creative development</span>
+          <span>Visual storytelling</span>
+        </div>
+      </section>
+
+      <section id="story" class="py-24 sm:py-32">
+        <div class="container mx-auto px-6">
+          <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-start">
+            <div class="lg:sticky lg:top-28">
+              <p
+                class="reveal text-xs uppercase tracking-[0.42em] text-cyan-200/80"
+              >
+                Story
+              </p>
+              <h2
+                class="reveal mt-4 text-4xl sm:text-5xl font-black section-title leading-tight max-w-xl"
+              >
+                We compose every layer so the page feels like it has real
+                gravity.
+              </h2>
+              <p class="reveal mt-6 text-white/68 text-lg leading-8 max-w-xl">
+                The goal here is not just movement. It is depth, hierarchy, and
+                rhythm working together so the user always knows where to look
+                next.
+              </p>
+
+              <div class="reveal mt-10 grid sm:grid-cols-3 gap-4">
+                <div class="glass rounded-2xl p-4">
+                  <div class="text-3xl font-black text-cyan-300">
+                    <span class="count" data-target="48">0</span>
+                  </div>
+                  <div
+                    class="mt-1 text-xs uppercase tracking-[0.25em] text-white/50"
+                  >
+                    Layers
+                  </div>
+                </div>
+                <div class="glass rounded-2xl p-4">
+                  <div class="text-3xl font-black text-fuchsia-300">
+                    <span class="count" data-target="16">0</span>
+                  </div>
+                  <div
+                    class="mt-1 text-xs uppercase tracking-[0.25em] text-white/50"
+                  >
+                    Sections
+                  </div>
+                </div>
+                <div class="glass rounded-2xl p-4">
+                  <div class="text-3xl font-black text-white">
+                    <span class="count" data-target="99">0</span>%
+                  </div>
+                  <div
+                    class="mt-1 text-xs uppercase tracking-[0.25em] text-white/50"
+                  >
+                    Intent
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div
+                class="reveal glass-strong rounded-[2rem] overflow-hidden soft-shadow tilt-card"
+              >
+                <div class="relative h-[26rem]">
+                  <div class="parallax-layer" data-speed="0.14">
+                    <img
+                      class="parallax-img"
+                      src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80"
+                      alt="Abstract architecture"
+                    />
+                  </div>
+                  <div
+                    class="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent"
+                  ></div>
+                  <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                    <p
+                      class="text-xs uppercase tracking-[0.34em] text-cyan-200/80"
+                    >
+                      Layer 01
+                    </p>
+                    <h3 class="mt-2 text-2xl sm:text-3xl font-bold">
+                      Background atmosphere
+                    </h3>
+                    <p class="mt-2 max-w-xl text-white/68 leading-7">
+                      A deep image layer carries the mood without fighting the
+                      headline.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-6">
+                <div class="reveal glass rounded-[1.75rem] p-6 soft-shadow">
+                  <p class="text-xs uppercase tracking-[0.32em] text-white/50">
+                    Motion rule
+                  </p>
+                  <h3 class="mt-3 text-2xl font-bold">
+                    Foreground faster than background.
+                  </h3>
+                  <p class="mt-3 text-white/68 leading-7">
+                    That contrast makes the scroll feel dimensional, not just
+                    animated.
+                  </p>
+                </div>
+                <div class="reveal glass rounded-[1.75rem] p-6 soft-shadow">
+                  <p class="text-xs uppercase tracking-[0.32em] text-white/50">
+                    Composition rule
+                  </p>
+                  <h3 class="mt-3 text-2xl font-bold">
+                    Keep the primary copy readable.
+                  </h3>
+                  <p class="mt-3 text-white/68 leading-7">
+                    The motion supports the message instead of becoming the
+                    message.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="work"
+        class="py-24 sm:py-32 bg-white/[0.02] border-y border-white/10"
+      >
+        <div class="container mx-auto px-6">
+          <div
+            class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-14"
+          >
+            <div>
+              <p
+                class="reveal text-xs uppercase tracking-[0.42em] text-fuchsia-200/80"
+              >
+                Featured work
+              </p>
+              <h2
+                class="reveal mt-4 text-4xl sm:text-5xl font-black section-title"
+              >
+                Case studies with motion baked in.
+              </h2>
+            </div>
+            <p class="reveal max-w-2xl text-white/65 leading-8">
+              Each card uses its own depth cue, hover response, and visual
+              weight, so the section feels like a gallery instead of a standard
+              grid.
+            </p>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6">
+            <article
+              class="reveal lg:col-span-7 glass-strong rounded-[2rem] overflow-hidden soft-shadow tilt-card"
+            >
+              <div class="relative h-[32rem]">
+                <div class="parallax-layer" data-speed="0.16">
+                  <img
+                    class="parallax-img"
+                    src="https://images.unsplash.com/photo-1522542550221-31fd19575a2d?auto=format&fit=crop&w=1600&q=80"
+                    alt="Architecture project"
+                  />
+                </div>
+                <div
+                  class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"
+                ></div>
+                <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+                  <div class="glass rounded-2xl p-5">
+                    <div
+                      class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"
+                    >
+                      <div>
+                        <p
+                          class="text-xs uppercase tracking-[0.32em] text-cyan-200/80"
+                        >
+                          Aether / 2026
+                        </p>
+                        <h3 class="mt-2 text-2xl sm:text-3xl font-bold">
+                          Brand world with spatial motion.
+                        </h3>
+                      </div>
+                      <p class="max-w-sm text-white/70 leading-7">
+                        A premium identity study with sweeping image movement
+                        and sharp type hierarchy.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article
+              class="reveal lg:col-span-5 glass rounded-[2rem] overflow-hidden soft-shadow tilt-card"
+            >
+              <div class="relative h-[32rem]">
+                <div class="parallax-layer" data-speed="0.22">
+                  <img
+                    class="parallax-img"
+                    src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=80"
+                    alt="Team project"
+                  />
+                </div>
+                <div
+                  class="absolute inset-0 bg-gradient-to-t from-black via-black/15 to-transparent"
+                ></div>
+                <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+                  <p
+                    class="text-xs uppercase tracking-[0.32em] text-fuchsia-200/80"
+                  >
+                    Nova / 2025
+                  </p>
+                  <h3 class="mt-2 text-2xl sm:text-3xl font-bold">
+                    Portfolio narrative system.
+                  </h3>
+                  <p class="mt-3 text-white/70 leading-7">
+                    Built for clients who want the page to feel like a product
+                    launch, not a brochure.
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <article
+              class="reveal lg:col-span-5 glass rounded-[2rem] overflow-hidden soft-shadow tilt-card"
+            >
+              <div class="relative h-[26rem]">
+                <div class="parallax-layer" data-speed="0.12">
+                  <img
+                    class="parallax-img"
+                    src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=80"
+                    alt="Design desk"
+                  />
+                </div>
+                <div
+                  class="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent"
+                ></div>
+                <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+                  <p
+                    class="text-xs uppercase tracking-[0.32em] text-cyan-200/80"
+                  >
+                    Pulse / 2025
+                  </p>
+                  <h3 class="mt-2 text-2xl font-bold">
+                    Campaign landing experience.
+                  </h3>
+                </div>
+              </div>
+            </article>
+
+            <article
+              class="reveal lg:col-span-7 glass-strong rounded-[2rem] overflow-hidden soft-shadow tilt-card"
+            >
+              <div class="relative h-[26rem]">
+                <div class="parallax-layer" data-speed="0.2">
+                  <img
+                    class="parallax-img"
+                    src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1600&q=80"
+                    alt="Screen interface"
+                  />
+                </div>
+                <div
+                  class="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent"
+                ></div>
+                <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+                  <p class="text-xs uppercase tracking-[0.32em] text-white/55">
+                    Motion / Development
+                  </p>
+                  <h3 class="mt-2 text-2xl sm:text-3xl font-bold">
+                    Interface details that keep moving.
+                  </h3>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="impact" class="py-24 sm:py-28">
+        <div class="container mx-auto px-6">
+          <div class="glass-strong rounded-[2rem] overflow-hidden soft-shadow">
+            <div
+              class="grid lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/10"
+            >
+              <div class="p-8 sm:p-10">
+                <div class="text-5xl font-black text-cyan-300">
+                  <span class="count" data-target="128">0</span>+
+                </div>
+                <p
+                  class="mt-3 text-white/60 uppercase tracking-[0.28em] text-xs"
+                >
+                  Projects shipped
+                </p>
+              </div>
+              <div class="p-8 sm:p-10">
+                <div class="text-5xl font-black text-white">
+                  <span class="count" data-target="24">0</span>
+                </div>
+                <p
+                  class="mt-3 text-white/60 uppercase tracking-[0.28em] text-xs"
+                >
+                  Scroll scenes
+                </p>
+              </div>
+              <div class="p-8 sm:p-10">
+                <div class="text-5xl font-black text-fuchsia-300">
+                  <span class="count" data-target="96">0</span>%
+                </div>
+                <p
+                  class="mt-3 text-white/60 uppercase tracking-[0.28em] text-xs"
+                >
+                  Client retention
+                </p>
+              </div>
+              <div class="p-8 sm:p-10">
+                <div class="text-5xl font-black text-white">
+                  <span class="count" data-target="12">0</span>
+                </div>
+                <p
+                  class="mt-3 text-white/60 uppercase tracking-[0.28em] text-xs"
+                >
+                  Design awards
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="py-24 sm:py-32 border-t border-white/10">
+        <div class="container mx-auto px-6 text-center">
+          <p
+            class="reveal text-xs uppercase tracking-[0.42em] text-cyan-200/80"
+          >
+            Contact
+          </p>
+          <h2 class="reveal mt-4 text-4xl sm:text-6xl font-black section-title">
+            Ready to build a page with real depth?
+          </h2>
+          <p class="reveal mt-6 mx-auto max-w-2xl text-white/68 leading-8">
+            We can turn this into a portfolio, agency site, product launch, or a
+            much more dramatic scroll experience.
+          </p>
+          <a
+            href="mailto:hello@nova.io"
+            class="reveal inline-flex mt-10 items-center justify-center rounded-full bg-white px-8 py-4 text-black font-semibold shine"
+            >hello@nova.io</a
+          >
+
+          <div
+            class="mt-20 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-white/50"
+          >
+            <p class="reveal">
+              &copy; 2026 Nova Creative Studio. All rights reserved.
+            </p>
+            <div
+              class="reveal flex items-center gap-6 uppercase tracking-[0.28em]"
+            >
+              <a href="#" class="hover:text-white transition">Twitter</a>
+              <a href="#" class="hover:text-white transition">Dribbble</a>
+              <a href="#" class="hover:text-white transition">Instagram</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      gsap.registerPlugin(ScrollTrigger);
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      const setVisible = (el) => {
+        el.style.opacity = 1;
+        el.style.transform = "none";
+      };
+
+      if (!prefersReducedMotion) {
+        const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+        intro
+          .from("header", { y: -30, opacity: 0, duration: 0.8 })
+          .from(
+            "#hero .reveal",
+            { y: 26, opacity: 0, duration: 0.9, stagger: 0.12 },
+            "-=0.15",
+          );
+
+        gsap.to("#scrollBar", {
+          width: "100%",
+          ease: "none",
+          scrollTrigger: {
+            trigger: document.body,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.35,
+          },
+        });
+
+        gsap.to("#marqueeTrack", {
+          xPercent: -50,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#story",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.5,
+          },
+        });
+
+        gsap.utils.toArray(".parallax-layer").forEach((layer) => {
+          const speed = parseFloat(layer.dataset.speed || "0.2");
+          gsap.to(layer, {
+            yPercent: speed * -100,
+            ease: "none",
+            scrollTrigger: {
+              trigger: layer.closest("section") || layer,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+        });
+
+        gsap.utils.toArray(".tilt-card").forEach((card) => {
+          const rotateX = gsap.quickTo(card, "rotateX", {
+            duration: 0.35,
+            ease: "power3.out",
+          });
+          const rotateY = gsap.quickTo(card, "rotateY", {
+            duration: 0.35,
+            ease: "power3.out",
+          });
+          const moveY = gsap.quickTo(card, "y", {
+            duration: 0.35,
+            ease: "power3.out",
+          });
+
+          card.addEventListener("mousemove", (event) => {
+            const rect = card.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width;
+            const y = (event.clientY - rect.top) / rect.height;
+            rotateX((0.5 - y) * 10);
+            rotateY((x - 0.5) * 12);
+            moveY(-6);
+          });
+
+          card.addEventListener("mouseleave", () => {
+            gsap.to(card, {
+              rotateX: 0,
+              rotateY: 0,
+              y: 0,
+              duration: 0.5,
+              ease: "power3.out",
+            });
+          });
+        });
+
+        gsap.utils.toArray("section:not(#hero) .reveal").forEach((el) => {
+          gsap.to(el, {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 85%",
+            },
+          });
+        });
+
+        gsap.utils.toArray(".count").forEach((counter) => {
+          const target = parseInt(counter.dataset.target, 10);
+          const state = { value: 0 };
+          ScrollTrigger.create({
+            trigger: counter,
+            start: "top 90%",
+            once: true,
+            onEnter: () =>
+              gsap.to(state, {
+                value: target,
+                duration: 1.5,
+                ease: "power2.out",
+                onUpdate: () => {
+                  counter.textContent = Math.round(
+                    state.value,
+                  ).toLocaleString();
+                },
+              }),
+          });
+        });
+
+        gsap.to(".top-glow", {
+          y: -36,
+          opacity: 0.65,
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      } else {
+        document.querySelectorAll(".reveal").forEach(setVisible);
+        document.querySelectorAll(".count").forEach((counter) => {
+          counter.textContent = parseInt(
+            counter.dataset.target,
+            10,
+          ).toLocaleString();
+        });
+      }
+    </script>
+  </body>
+</html>
